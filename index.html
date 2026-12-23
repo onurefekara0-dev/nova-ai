@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<title>Nova AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b12;color:#fff;
+ font-family:-apple-system,BlinkMacSystemFont,Arial;
+ min-height:100vh;display:flex;flex-direction:column
+}
+header{
+ padding:22px 18px;border-bottom:1px solid #252938;
+ display:flex;align-items:center;gap:12px
+}
+.logo{
+ width:42px;height:42px;border-radius:14px;
+ background:linear-gradient(135deg,#735cff,#16b9e9);
+ display:grid;place-items:center;font-size:23px
+}
+header h2{margin:0;font-size:21px}
+header small{color:#9299aa}
+main{
+ flex:1;width:100%;max-width:800px;margin:auto;
+ padding:24px 18px;display:flex;flex-direction:column
+}
+.welcome{text-align:center;margin:auto 0 35px}
+.welcome h1{font-size:35px;margin-bottom:10px}
+.welcome p{color:#9ba3b7}
+#chat{display:flex;flex-direction:column;gap:15px}
+.msg{
+ padding:15px 17px;border-radius:18px;
+ max-width:88%;line-height:1.6;white-space:pre-wrap
+}
+.user{background:#6656df;align-self:flex-end}
+.bot{background:#191e2b;align-self:flex-start}
+.input-area{
+ position:sticky;bottom:0;padding:15px;
+ background:#090b12;border-top:1px solid #252938
+}
+.input-box{
+ max-width:800px;margin:auto;display:flex;gap:10px;
+ background:#191e2b;border:1px solid #30374a;
+ border-radius:20px;padding:9px
+}
+input{
+ flex:1;min-width:0;background:transparent;
+ border:0;outline:0;color:white;font-size:16px;padding:10px
+}
+button{
+ border:0;border-radius:14px;background:#705cf5;
+ color:white;padding:12px 17px;font-size:16px
+}
+button:disabled{opacity:.5}
+footer{text-align:center;color:#666e80;font-size:11px;padding:8px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">✦</div>
+ <div><h2>Nova AI</h2><small>Yapay zekâ asistanın</small></div>
+</header>
+<main>
+ <div class="welcome" id="welcome">
+  <h1>Merhaba! 👋</h1>
+  <p>Ben Nova. Sana nasıl yardımcı olabilirim?</p>
+ </div>
+ <div id="chat"></div>
+</main>
+<div class="input-area">
+ <div class="input-box">
+  <input id="message" placeholder="Nova'ya bir şey sor..." autocomplete="off">
+  <button id="send">➤</button>
+ </div>
+</div>
+<footer>Nova AI · İlk sürüm</footer>
+<script>
+const input=document.getElementById('message');
+const chat=document.getElementById('chat');
+const send=document.getElementById('send');
+
+function addMessage(text,type){
+ const div=document.createElement('div');
+ div.className='msg '+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ window.scrollTo(0,document.body.scrollHeight);
+}
+
+async function ask(){
+ const text=input.value.trim();
+ if(!text || send.disabled)return;
+ document.getElementById('welcome').style.display='none';
+ addMessage(text,'user');
+ input.value='';
+ send.disabled=true;
+ const waiting=document.createElement('div');
+ waiting.className='msg bot';
+ waiting.textContent='Nova düşünüyor...';
+ chat.appendChild(waiting);
+ try{
+  const response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:text})
+  });
+  if(!response.ok)throw new Error('API bağlantısı henüz hazır değil.');
+  const data=await response.json();
+  waiting.textContent=data.reply || 'Yanıt alınamadı.';
+ }catch(e){
+  waiting.textContent='Nova AI henüz yapay zekâ sunucusuna bağlanmadı. Bir sonraki aşamada bağlantıyı kuracağız.';
+ }
+ send.disabled=false;
+}
+send.onclick=ask;
+input.addEventListener('keydown',e=>{
+ if(e.key==='Enter')ask();
+});
+</script>
+</body>
+</html>
